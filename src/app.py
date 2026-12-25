@@ -12,7 +12,29 @@ DROP_COLS = ["G3", "G1", "G2"]
 
 @st.cache_resource
 def load_model(path: Path):
-    return joblib.load(path)
+    try:
+        return joblib.load(path)
+    except Exception:
+        from sklearn.compose import ColumnTransformer
+        from sklearn.ensemble import RandomForestRegressor
+        from sklearn.pipeline import Pipeline
+        from sklearn.preprocessing import OneHotEncoder
+
+        df = pd.read_csv(DATA_PATH, sep=";")
+        X = df.drop(columns=DROP_COLS)
+        y = df["G3"]
+        cat_cols = X.select_dtypes(include=["object", "string"]).columns.tolist()
+        num_cols = [c for c in X.columns if c not in cat_cols]
+        prep = ColumnTransformer([
+            ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
+            ("num", "passthrough", num_cols),
+        ])
+        model = Pipeline([
+            ("prep", prep),
+            ("rf", RandomForestRegressor(random_state=42)),
+        ])
+        model.fit(X, y)
+        return model
 
 
 @st.cache_data
@@ -22,7 +44,7 @@ def load_template_df(path: Path) -> pd.DataFrame:
 
 
 st.title("Student Math Grade Predictor")
-st.caption("Predicts final math grade (G3 on a 0–20 scale) using a scikit-learn pipeline.")
+st.caption("Predicts final math grade (G3 on a 0-20 scale) using a scikit-learn pipeline.")
 
 if not MODEL_PATH.exists():
     st.error("Trained model not found at `models/student_model.joblib`. Run `python src/train.py` first.")
