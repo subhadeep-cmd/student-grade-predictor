@@ -1,13 +1,10 @@
 # Student Math Grade Predictor
 
-End-to-end Machine Learning web app that predicts final student math grades (**G3**, 0–20 scale) using a `scikit-learn` Random Forest pipeline and an interactive Streamlit interface.
+Interactive Streamlit web application that predicts final math grades (`G3` on a `0–20` scale) from the UCI Student Performance dataset (`data/student-mat.csv`).
 
-**Live App:** https://student-grade-predictor-lhymubafxrpr7fapphqh79.streamlit.app
-
-## Features & Stack
-- **Model:** Random Forest Regressor (`scikit-learn`) serialized with `joblib`
-- **Dataset:** UCI Student Performance (`data/student-mat.csv`)
-- **Frontend:** Interactive web UI built with `streamlit` and `pandas`
+## Architecture & Stability
+- **Cached in-app pipeline training:** `src/app.py` builds and fits a `scikit-learn` `ColumnTransformer` + `RandomForestRegressor` pipeline on startup inside `@st.cache_resource`, avoiding `joblib`/`pickle` version-mismatch crashes across cloud Python or `scikit-learn` upgrades.
+- **Dataset-backed defaults:** Uses `data/student-mat.csv` (excluding `G1`, `G2`, and `G3`) to populate medians/modes for non-form features while exposing key study, failure, absence, social, and lifestyle inputs in a two-column form.
 
 ## Run Locally
 ```bash
