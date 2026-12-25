@@ -10,3 +10,9 @@ Interactive Streamlit web application that predicts final math grades (`G3` on a
 ```bash
 pip install -r requirements.txt
 streamlit run src/app.py
+
+## Limitations & Next Steps
+- **Startup training overhead:** Fitting the `RandomForestRegressor` pipeline in-memory on startup avoids pickle/version crashes, but cold starts take longer as the dataset grows.
+- **Imputed feature defaults:** Only 8 inputs are exposed in the UI; remaining columns fall back to dataset medians or modes, which can flatten predictions for edge-case profiles.
+- **Target & leakage scope:** `G1` and `G2` are dropped to avoid interim-grade leakage, though predictions remain bounded to the UCI `student-mat.csv` distribution and clamped to `0.0–20.0`.
+- **Next steps:** Add cross-validation metrics (RMSE/MAE/R²) and a model comparison check in `src/train.py`, log feature-importance summaries, and add basic input-validation tests.
